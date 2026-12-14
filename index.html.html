@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital clock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: one wide indigo panel on a transparent page, scaled to fit its frame. Header row (city left, AM/PM right), three split-flap cards with labels, then the date. */
+:root { color-scheme: light dark; }
+:root {
+  --panel-a: #2d2b78;
+  --panel-b: #15133b;
+  --card-top: #403fa3;
+  --card-bottom: #2f2d86;
+  --ink: #ffffff;
+  --accent: #ff7a59;
+  --mute: #a9acf0;
+  --font: "Orbitron", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: transparent; margin: 0; color: var(--ink); font-family: var(--font); min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding-block: 12px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+.stage { flex: none; }
+.panel {
+  width: 610px; flex: none; transform-origin: top left; padding: 30px 34px 28px;
+  border-radius: 44px; border: 1px solid rgba(255,255,255,0.10);
+  background: linear-gradient(155deg, #2f2c86 0%, #1f1d5c 55%, #17154a 100%);
+  box-shadow: 0 24px 44px -14px rgba(10,8,40,0.7), inset 0 0 0 6px rgba(255,255,255,0.025), inset 0 1px 0 rgba(255,255,255,0.18);
+  display: flex; flex-direction: column; gap: 22px;
+}
+.head { display: flex; justify-content: space-between; align-items: center; }
+.city { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.city b { color: var(--ink); font-weight: 700; margin-right: 8px; }
+.ap { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; padding: 5px 14px; border-radius: 999px; background: var(--accent); color: #2a0f06; }
+.row { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+.unit { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.unit small { font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.colon { height: 190px; margin-bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.colon i { display: block; width: 10px; height: 10px;  border-radius: 50%; background: #c9cbff; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+/* Split-flap card: static top (new) and bottom (old), plus two leaves: the old top folds down, then the new bottom drops in. */
+.flip { position: relative; width: 170px; height: 190px; border-radius: 32px; overflow: hidden; font-variant-numeric: tabular-nums; background: #2c2a82; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.13); }
+.half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; }
+.half span { position: absolute; left: 0; right: 0; height: 190px; line-height: 190px; text-align: center; font-size: 5.6rem; font-weight: 800; letter-spacing: 0.01em; text-shadow: none; }
+.up, .fall { top: 0; background: transparent; }
+.down, .rise { bottom: 0; background: transparent; }
+.up span, .fall span { top: 0; }
+.down span, .rise span { bottom: 0; }
+.fall, .rise { display: none; }
+.fall { transform-origin: 50% 100%; z-index: 2; }
+.rise { transform-origin: 50% 0; z-index: 3; }
+.flip.go .fall { animation: fall 0.25s ease-in forwards; }
+.flip.go .rise { animation: rise 0.25s ease-out 0.25s both; }
+@keyframes fall { to { transform: rotateX(-90deg); } }
+@keyframes rise { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
+.flip::after { display: none; }
+.flip .half span { color: var(--accent); text-shadow: none; }
+.date { text-align: center; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
+.date b { color: var(--ink); font-weight: 700; margin-right: 6px; }
+@media (prefers-reduced-motion: reduce) { .colon i { animation: none; } .flip.go .fall, .flip.go .rise { animation-duration: 0.01s; animation-delay: 0s; } }
+.unit.sec { gap: 12px; }
+.unit.sec .flip { width: 120px; height: 134px; border-radius: 26px; }
+
+.unit.sec .half span { height: 134px; line-height: 134px; font-size: 3.9rem; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<main class="panel" id="panel" role="timer" aria-live="off">
+  <div class="head">
+    <div class="city"><b>Dhaka</b>UTC+6</div>
+  </div>
+  <div class="row">
+    <div class="unit"><div class="flip" id="fh"></div></div>
+    <div class="colon"><i></i><i></i></div>
+    <div class="unit"><div class="flip" id="fm"></div></div>
+    <div class="colon"><i></i><i></i></div>
+    <div class="unit sec"><div class="ap" id="ap">AM</div><div class="flip secs" id="fs"></div></div>
+  </div>
+  <div class="date" id="date"><b>Sunday</b>13 December 2026</div>
+</main>
+</div>
+
+<script>
+(function () {
+  var TZ = "Asia/Dhaka";
+  var $ = function (id) { return document.getElementById(id); };
+  var p2 = function (n) { return n < 10 ? "0" + n : "" + n; };
+  var q = new URLSearchParams(location.search);
+
+  // Optional settings from the link: ?bg=191919 fills the page colour, ?h=24 shows 24-hour time.
+  var bgParam = q.get("bg");
+  try { if (bgParam && /^[0-9a-fA-F]{3,8}$/.test(bgParam)) document.documentElement.style.background = "#" + bgParam; } catch (e) {}
+  var h24 = q.get("h") === "24";
+
+  function Flip(root) {
+    root.innerHTML =
+      '<div class="half up"><span></span></div>' +
+      '<div class="half down"><span></span></div>' +
+      '<div class="half fall"><span></span></div>' +
+      '<div class="half rise"><span></span></div>';
+    this.root = root; this.val = null;
+    var n = function (c) { return root.querySelector("." + c + " span"); };
+    this.up = n("up"); this.down = n("down"); this.fall = n("fall"); this.rise = n("rise");
+  }
+  Flip.prototype.set = function (v) {
+    var self = this;
+    if (this.val === null) {
+      this.up.textContent = this.down.textContent = this.fall.textContent = this.rise.textContent = v;
+      this.val = v; return;
+    }
+    if (v === this.val) return;
+    this.val = v;
+    this.up.textContent = this.down.textContent = this.fall.textContent = this.rise.textContent = v;
+  };
+
+  var fh = new Flip($("fh")), fm = new Flip($("fm")), fs = new Flip($("fs"));
+  var fmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ, hourCycle: "h23", weekday: "long", day: "numeric", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  });
+
+  function tick() {
+    var p = fmt.formatToParts(new Date()).reduce(function (a, x) { a[x.type] = x.value; return a; }, {});
+    var h = +p.hour;
+    fh.set(p2(h24 ? h : (h % 12 || 12)));
+    fm.set(p.minute);
+    fs.set(p.second);
+    $("ap").textContent = h24 ? "24H" : (h >= 12 ? "PM" : "AM");
+    $("date").innerHTML = "<b>" + p.weekday + "</b>" + p.day + " " + p.month + " " + p.year;
+  }
+
+  // Scale the whole clock to fit the frame it is shown in.
+  function fit() {
+    var cs = getComputedStyle(document.body), panel = $("panel"), W = 610, H = panel.offsetHeight;
+    var aw = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var ah = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var sc = Math.min(aw / W, ah / H, 1.6);
+    if (!(sc > 0)) sc = 1;
+    panel.style.transform = "scale(" + sc + ")";
+    $("stage").style.width = (W * sc) + "px";
+    $("stage").style.height = (H * sc) + "px";
+  }
+  window.addEventListener("resize", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  tick(); fit();
+  setInterval(tick, 200);
+  setInterval(fit, 1500);
+})();
+</script>
+</body>
+</html>
