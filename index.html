@@ -35,7 +35,7 @@ body {
   display: flex; flex-direction: column; gap: 22px;
 }
 .head { display: flex; justify-content: space-between; align-items: center; }
-.city { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.city { font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); font-weight: 700; }
 .city b { color: var(--ink); font-weight: 700; margin-right: 8px; }
 .ap { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; padding: 5px 14px; border-radius: 999px; background: var(--accent); color: #2a0f06; }
 .row { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
@@ -69,13 +69,63 @@ body {
 .unit.sec .flip { width: 120px; height: 134px; border-radius: 26px; }
 
 .unit.sec .half span { height: 134px; line-height: 134px; font-size: 3.9rem; }
+.wx { display: flex; align-items: baseline; gap: 10px; }
+.wx b { font-size: 1.35rem; font-weight: 800; color: var(--ink); }
+.wx span { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
+.hello { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.hello i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: ping 2s ease-out infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(255,122,89,0.6); } 70%, 100% { box-shadow: 0 0 0 10px rgba(255,122,89,0); } }
+.panel { animation: enter 0.8s cubic-bezier(.2,.8,.2,1) both, drift 16s ease-in-out infinite; background-size: 220% 220%; }
+@keyframes enter { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes drift { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { .panel, .hello i { animation: none; } }
+.panel { position: relative; overflow: hidden; }
+.panel > :not(.waves):not(.dust) { position: relative; z-index: 1; }
+.waves { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; z-index: 0; pointer-events: none; }
+.waves g { will-change: transform; }
+.waves .w1 path { fill: url(#gA); }
+.waves .w2 path { fill: url(#gB); }
+.waves .w3 path { fill: url(#gC); }
+.waves .w1 { animation: flow 14s linear infinite; }
+.waves .w2 { animation: flow 22s linear infinite reverse; }
+.waves .w3 { animation: flow 9s linear infinite; }
+@keyframes flow { from { transform: translateX(0); } to { transform: translateX(-1200px); } }
+@media (prefers-reduced-motion: reduce) { .waves g { animation: none; } }
+.dust { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.dust i { position: absolute; bottom: -8px; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.5); opacity: 0; animation: rise 9s linear infinite; }
+.dust i:nth-child(1) { left: 6%; animation-delay: 0.0s; animation-duration: 7s; width: 3px; height: 3px; }
+.dust i:nth-child(2) { left: 14%; animation-delay: 1.7s; animation-duration: 9s; width: 4px; height: 4px; }
+.dust i:nth-child(3) { left: 22%; animation-delay: 3.4s; animation-duration: 11s; width: 5px; height: 5px; }
+.dust i:nth-child(4) { left: 30%; animation-delay: 5.1s; animation-duration: 13s; width: 3px; height: 3px; }
+.dust i:nth-child(5) { left: 38%; animation-delay: 6.8s; animation-duration: 7s; width: 4px; height: 4px; }
+.dust i:nth-child(6) { left: 46%; animation-delay: 8.5s; animation-duration: 9s; width: 5px; height: 5px; }
+.dust i:nth-child(7) { left: 54%; animation-delay: 1.2s; animation-duration: 11s; width: 3px; height: 3px; }
+.dust i:nth-child(8) { left: 62%; animation-delay: 2.9s; animation-duration: 13s; width: 4px; height: 4px; }
+.dust i:nth-child(9) { left: 70%; animation-delay: 4.6s; animation-duration: 7s; width: 5px; height: 5px; }
+.dust i:nth-child(10) { left: 78%; animation-delay: 6.3s; animation-duration: 9s; width: 3px; height: 3px; }
+.dust i:nth-child(11) { left: 86%; animation-delay: 8.0s; animation-duration: 11s; width: 4px; height: 4px; }
+.dust i:nth-child(12) { left: 94%; animation-delay: 0.7s; animation-duration: 13s; width: 5px; height: 5px; }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.55; } 100% { transform: translateY(-300px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dust { display: none; } }
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
 <main class="panel" id="panel" role="timer" aria-live="off">
+  <svg class="waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8cff" stop-opacity="0.30"/><stop offset="1" stop-color="#8f8cff" stop-opacity="0.05"/></linearGradient>
+      <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59" stop-opacity="0.30"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0.05"/></linearGradient>
+      <linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.02"/></linearGradient>
+    </defs>
+    <g class="w1"><path d="M0 60 Q150 20 300 60 T600 60 T900 60 T1200 60 V120 H0Z"/><path transform="translate(1200 0)" d="M0 60 Q150 20 300 60 T600 60 T900 60 T1200 60 V120 H0Z"/></g>
+    <g class="w2"><path d="M0 70 Q150 105 300 70 T600 70 T900 70 T1200 70 V120 H0Z"/><path transform="translate(1200 0)" d="M0 70 Q150 105 300 70 T600 70 T900 70 T1200 70 V120 H0Z"/></g>
+    <g class="w3"><path d="M0 82 Q100 58 200 82 T400 82 T600 82 T800 82 T1000 82 T1200 82 V120 H0Z"/><path transform="translate(1200 0)" d="M0 82 Q100 58 200 82 T400 82 T600 82 T800 82 T1000 82 T1200 82 V120 H0Z"/></g>
+  </svg>
+  <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="head">
-    <div class="city"><b>Dhaka</b>UTC+6</div>
+    <div class="hello"><i></i><span id="hi">Good evening</span></div>
+    <div class="wx" id="wx" hidden><b id="wxt">--</b><span id="wxc"></span></div>
   </div>
   <div class="row">
     <div class="unit"><div class="flip" id="fh"></div></div>
@@ -111,15 +161,11 @@ body {
     this.up = n("up"); this.down = n("down"); this.fall = n("fall"); this.rise = n("rise");
   }
   Flip.prototype.set = function (v) {
-    var self = this;
-    if (this.val === null) {
-      this.up.textContent = this.down.textContent = this.fall.textContent = this.rise.textContent = v;
-      this.val = v; return;
-    }
     if (v === this.val) return;
     this.val = v;
     this.up.textContent = this.down.textContent = this.fall.textContent = this.rise.textContent = v;
   };
+
 
   var fh = new Flip($("fh")), fm = new Flip($("fm")), fs = new Flip($("fs"));
   var fmt = new Intl.DateTimeFormat("en-GB", {
@@ -127,12 +173,31 @@ body {
     hour: "2-digit", minute: "2-digit", second: "2-digit"
   });
 
+
+  var WX = {0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Cloudy",45:"Fog",48:"Fog",51:"Drizzle",53:"Drizzle",55:"Drizzle",56:"Drizzle",57:"Drizzle",61:"Rain",63:"Rain",65:"Heavy rain",66:"Rain",67:"Rain",71:"Snow",73:"Snow",75:"Snow",77:"Snow",80:"Showers",81:"Showers",82:"Heavy showers",85:"Snow",86:"Snow",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
+  function weather() {
+    try {
+      fetch("https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current=temperature_2m,weather_code&timezone=Asia%2FDhaka")
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var c = d.current;
+          $("wxt").textContent = Math.round(c.temperature_2m) + "\u00B0C";
+          $("wxc").textContent = WX[c.weather_code] || "";
+          $("wx").hidden = false;
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  weather(); setInterval(weather, 900000);
+
   function tick() {
     var p = fmt.formatToParts(new Date()).reduce(function (a, x) { a[x.type] = x.value; return a; }, {});
     var h = +p.hour;
     fh.set(p2(h24 ? h : (h % 12 || 12)));
     fm.set(p.minute);
     fs.set(p.second);
+    var g = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
+    if ($("hi").textContent !== g) $("hi").textContent = g;
     $("ap").textContent = h24 ? "24H" : (h >= 12 ? "PM" : "AM");
     $("date").innerHTML = "<b>" + p.weekday + "</b>" + p.day + " " + p.month + " " + p.year;
   }
