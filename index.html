@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Digital clock</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Bebas+Neue&display=swap">
 <style>
 /* Layout: one wide indigo panel on a transparent page, scaled to fit its frame. Header row (city left, AM/PM right), three split-flap cards with labels, then the date. */
 :root { color-scheme: light dark; }
@@ -50,6 +50,7 @@ body {
 .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; }
 .half span { position: absolute; left: 0; right: 0; height: 190px; line-height: 190px; text-align: center; font-size: 5.6rem; font-weight: 800; letter-spacing: 0.01em; text-shadow: none; }
 .up, .fall { top: 0; background: transparent; }
+.up { height: calc(50% + 1px); }
 .down, .rise { bottom: 0; background: transparent; }
 .up span, .fall span { top: 0; }
 .down span, .rise span { bottom: 0; }
@@ -60,15 +61,33 @@ body {
 .flip.go .rise { animation: rise 0.25s ease-out 0.25s both; }
 @keyframes fall { to { transform: rotateX(-90deg); } }
 @keyframes rise { from { transform: rotateX(90deg); } to { transform: rotateX(0deg); } }
-.flip::after { display: none; }
-.flip .half span { color: var(--accent); text-shadow: none; }
-.date { text-align: center; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
-.date b { color: var(--ink); font-weight: 700; margin-right: 6px; }
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.flip::before, .flip::after { content: ""; position: absolute; pointer-events: none; z-index: 6; }
+.flip::before { inset: 0; border-radius: inherit; padding: 3px;
+  background: conic-gradient(from var(--ang), rgba(255,122,89,0) 0%, rgba(255,122,89,0) 22%, #ff7a59 40%, #ffd9cc 48%, rgba(255,122,89,0) 50%, rgba(169,172,240,0) 62%, rgba(169,172,240,0) 72%, #8f8cff 90%, #e4e5ff 98%, rgba(169,172,240,0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: spin 5s linear infinite; }
+#fm::before { animation-delay: -1.7s; }
+#fs::before { animation-delay: -3.3s; animation-duration: 3.5s; }
+.flip::after { top: -20%; bottom: -20%; width: 45%; left: -60%; transform: skewX(-18deg); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.12), rgba(255,255,255,0)); animation: sweep 6s ease-in-out infinite; }
+#fm::after { animation-delay: 0.6s; }
+#fs::after { animation-delay: 1.2s; }
+@keyframes spin { to { --ang: 360deg; } }
+@keyframes sweep { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .flip::before, .flip::after { animation: none; } .flip::after { display: none; } }
+.flip .half span { color: var(--accent); text-shadow: none; font-family: "Bebas Neue", "Oswald", Impact, "Arial Narrow", sans-serif; font-weight: 400; letter-spacing: 0.02em; font-size: 10.5rem; }
+.date { align-self: center; display: flex; align-items: center; gap: 14px; padding: 8px 20px 8px 8px; border-radius: 999px; background: rgba(18,16,74,0.62); border: 1px solid rgba(255,255,255,0.14); text-transform: uppercase; }
+.date .wd { padding: 9px 16px; border-radius: 999px; background: var(--accent); color: #2a0f06; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.18em; }
+.date .dd { font-size: 1.9rem; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: 0.02em; }
+.date .my { display: flex; flex-direction: column; gap: 3px; line-height: 1.2; }
+.date .my em { font-style: normal; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; color: var(--ink); }
+.date .my em + em { color: var(--mute); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .colon i { animation: none; } .flip.go .fall, .flip.go .rise { animation-duration: 0.01s; animation-delay: 0s; } }
 .unit.sec { gap: 12px; }
 .unit.sec .flip { width: 120px; height: 134px; border-radius: 26px; }
 
-.unit.sec .half span { height: 134px; line-height: 134px; font-size: 3.9rem; }
+.unit.sec .half span { height: 134px; line-height: 134px; font-size: 6.2rem; }
 .wx { display: flex; align-items: baseline; gap: 10px; }
 .wx b { font-size: 1.35rem; font-weight: 800; color: var(--ink); }
 .wx span { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mute); }
@@ -80,7 +99,7 @@ body {
 @keyframes drift { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
 @media (prefers-reduced-motion: reduce) { .panel, .hello i { animation: none; } }
 .panel { position: relative; overflow: hidden; }
-.panel > :not(.waves):not(.dust) { position: relative; z-index: 1; }
+.panel > :not(.waves):not(.dust):not(.bg) { position: relative; z-index: 1; }
 .waves { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; z-index: 0; pointer-events: none; }
 .waves g { will-change: transform; }
 .waves .w1 path { fill: url(#gA); }
@@ -107,11 +126,122 @@ body {
 .dust i:nth-child(12) { left: 94%; animation-delay: 0.7s; animation-duration: 13s; width: 5px; height: 5px; }
 @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.55; } 100% { transform: translateY(-300px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dust { display: none; } }
+.sky { width: 200px; height: 56px; overflow: visible; margin-top: -4px; }
+.sky .arc { fill: none; stroke: rgba(255,255,255,0.18); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.sky .horizon { stroke: rgba(255,255,255,0.14); stroke-width: 1.5; }
+.sky #sun, .sky #moon, .sky #stars { transition: opacity 0.8s; }
+.sky .prog { fill: none; stroke: url(#progGrad); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0 100; filter: drop-shadow(0 0 3px rgba(255,170,90,0.7)); transition: stroke-dasharray 1s linear; }
+.sky .rays line { stroke: #ffc766; stroke-width: 1.6; stroke-linecap: round; }
+.sky .rays { animation: rot 18s linear infinite; }
+.sky .halo { animation: halo 3.2s ease-in-out infinite; }
+.sky .mhalo { animation: halo 4.5s ease-in-out infinite; }
+.sky #sun .rays, .sky #sun .halo, .sky #moon .mhalo { transform-box: fill-box; transform-origin: center; }
+.sky #stars circle { fill: #fff; opacity: 0; animation: tw 3.6s ease-in-out infinite; }
+.sky #stars circle:nth-child(2) { animation-delay: 0.7s; }
+.sky #stars circle:nth-child(3) { animation-delay: 1.5s; }
+.sky #stars circle:nth-child(4) { animation-delay: 2.1s; }
+.sky #stars circle:nth-child(5) { animation-delay: 2.8s; }
+@keyframes rot { to { transform: rotate(360deg); } }
+@keyframes halo { 50% { transform: scale(1.22); opacity: 0.7; } }
+@keyframes tw { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sky .rays, .sky .halo, .sky .mhalo, .sky #stars circle { animation: none; } }
+.flip > .sp { position: absolute; z-index: 7; width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; animation: spark 3.4s ease-in-out infinite; }
+.flip > .sp:nth-of-type(5) { left: 13%; top: 20%; animation-delay: 0.3s; }
+.flip > .sp:nth-of-type(6) { right: 15%; top: 30%; width: 3px; height: 3px; animation-delay: 1.3s; }
+.flip > .sp:nth-of-type(7) { left: 20%; bottom: 17%; width: 3px; height: 3px; animation-delay: 2.2s; }
+.flip > .sp:nth-of-type(8) { right: 18%; bottom: 22%; animation-delay: 0.8s; }
+#fm > .sp { animation-delay: calc(var(--d, 0s) + 0.9s); }
+@keyframes spark { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 0.9; transform: scale(1.5); box-shadow: 0 0 8px 2px rgba(255,255,255,0.6); } }
+.unit { animation: aura 5s ease-in-out infinite; }
+.unit:nth-of-type(2) { animation-delay: -1.6s; }
+.unit.sec { animation-delay: -3.2s; }
+@keyframes aura { 0%, 100% { filter: drop-shadow(0 0 6px rgba(143,140,255,0.18)); } 50% { filter: drop-shadow(0 0 18px rgba(255,122,89,0.38)); } }
+.flip::before { animation-name: spin, glint2; animation-duration: 5s, 3s; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; }
+@keyframes glint2 { 50% { opacity: 0.65; } }
+@media (prefers-reduced-motion: reduce) { .flip > .sp, .unit { animation: none; } .flip > .sp { display: none; } }
+.bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.bg b { position: absolute; border-radius: 50%; filter: blur(46px); opacity: 0.34; will-change: transform; }
+.bg .a1 { width: 300px; height: 260px; left: -70px; top: -50px; background: #6a68e6; animation: float1 17s ease-in-out infinite; }
+.bg .a2 { width: 280px; height: 240px; right: -80px; top: 36%; background: #ff7a59; opacity: 0.22; animation: float2 21s ease-in-out infinite; }
+.bg .a3 { width: 260px; height: 220px; left: 25%; bottom: 8%; background: #3d9bff; opacity: 0.2; animation: float3 25s ease-in-out infinite; }
+@keyframes float1 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(120px, 90px) scale(1.2); } }
+@keyframes float2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-130px, -70px) scale(1.25); } }
+@keyframes float3 { 0%, 100% { transform: translate(0, 0) scale(1.1); } 50% { transform: translate(90px, -80px) scale(0.9); } }
+.bg i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; animation: twinkle 4s ease-in-out infinite; }
+.bg i:nth-of-type(1) { left: 45%; top: 22%; animation-delay: 2.4s; animation-duration: 3.2s; }
+.bg i:nth-of-type(2) { left: 72%; top: 15%; animation-delay: 2.2s; animation-duration: 3.2s; }
+.bg i:nth-of-type(3) { left: 68%; top: 30%; animation-delay: 0.2s; animation-duration: 4.5s; }
+.bg i:nth-of-type(4) { left: 12%; top: 33%; animation-delay: 0.5s; animation-duration: 4.5s; }
+.bg i:nth-of-type(5) { left: 76%; top: 18%; animation-delay: 5.7s; animation-duration: 5.2s; }
+.bg i:nth-of-type(6) { left: 78%; top: 10%; animation-delay: 3.5s; animation-duration: 4.4s; }
+.bg i:nth-of-type(7) { left: 32%; top: 8%; animation-delay: 3.3s; animation-duration: 3.5s; }
+.bg i:nth-of-type(8) { left: 57%; top: 21%; animation-delay: 3.2s; animation-duration: 5.0s; }
+.bg i:nth-of-type(9) { left: 75%; top: 26%; animation-delay: 0.6s; animation-duration: 5.0s; }
+.bg i:nth-of-type(10) { left: 28%; top: 50%; animation-delay: 0.6s; animation-duration: 5.5s; }
+.bg i:nth-of-type(11) { left: 76%; top: 10%; animation-delay: 3.7s; animation-duration: 4.7s; }
+.bg i:nth-of-type(12) { left: 72%; top: 57%; animation-delay: 4.7s; animation-duration: 4.6s; }
+.bg i:nth-of-type(13) { left: 62%; top: 49%; animation-delay: 1.8s; animation-duration: 5.8s; }
+.bg i:nth-of-type(14) { left: 93%; top: 34%; animation-delay: 0.5s; animation-duration: 4.1s; }
+.bg i:nth-of-type(15) { left: 67%; top: 46%; animation-delay: 4.4s; animation-duration: 4.0s; }
+.bg i:nth-of-type(16) { left: 13%; top: 18%; animation-delay: 3.1s; animation-duration: 3.6s; }
+.bg i:nth-of-type(17) { left: 47%; top: 22%; animation-delay: 5.6s; animation-duration: 4.5s; }
+.bg i:nth-of-type(18) { left: 89%; top: 12%; animation-delay: 4.6s; animation-duration: 5.0s; }
+.bg i:nth-of-type(19) { left: 44%; top: 46%; animation-delay: 4.2s; animation-duration: 5.1s; }
+.bg i:nth-of-type(20) { left: 78%; top: 61%; animation-delay: 0.4s; animation-duration: 3.3s; }
+.bg i:nth-of-type(21) { left: 38%; top: 63%; animation-delay: 4.2s; animation-duration: 3.2s; }
+.bg i:nth-of-type(22) { left: 93%; top: 42%; animation-delay: 3.9s; animation-duration: 6.5s; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.6); } 50% { opacity: 0.85; transform: scale(1.4); } }
+@media (prefers-reduced-motion: reduce) { .bg b, .bg i { animation: none; } .bg i { opacity: 0.3; } }
+.nextrow { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 34px; }
+.btn.mini { width: auto; padding: 5px 12px; font-size: 0.56rem; }
+.nextrow[data-edit="1"] .next, .nextrow[data-edit="1"] #goalBtn { display: none; }
+.goalform { display: flex; align-items: center; gap: 8px; }
+.goalform[hidden] { display: none; }
+.goalform input { width: 96px; font: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-align: center; padding: 5px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); color: var(--ink); }
+.goalform input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.goalform input::placeholder { color: var(--mute); }
+.bg .ray { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; opacity: 0.16; mix-blend-mode: screen; text-decoration: none;
+  background: conic-gradient(from 0deg, rgba(143,140,255,0) 0%, rgba(143,140,255,0.9) 8%, rgba(143,140,255,0) 18%, rgba(255,122,89,0) 45%, rgba(255,122,89,0.8) 54%, rgba(255,122,89,0) 64%, rgba(61,155,255,0) 82%, rgba(61,155,255,0.8) 90%, rgba(61,155,255,0) 100%);
+  filter: blur(40px); animation: turn 60s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.bg s { position: absolute; width: 110px; height: 2px; border-radius: 2px; opacity: 0; text-decoration: none; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.95)); transform: rotate(28deg); }
+.bg s::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px rgba(255,255,255,0.7); }
+.bg .sh1 { left: 8%; top: 6%; animation: shoot 9s ease-in infinite 1s; }
+.bg .sh2 { left: 52%; top: 12%; animation: shoot 13s ease-in infinite 6s; }
+.bg .sh3 { left: 30%; top: 30%; animation: shoot 11s ease-in infinite 10s; }
+@keyframes shoot { 0% { opacity: 0; translate: 0 0; } 3% { opacity: 1; } 10% { opacity: 0; translate: 260px 140px; } 100% { opacity: 0; translate: 260px 140px; } }
+.bg i:nth-of-type(3n) { width: 4px; height: 4px; box-shadow: 0 0 8px 2px rgba(190,190,255,0.7); }
+.bg i:nth-of-type(4n+1) { background: #ffd2c4; }
+@media (prefers-reduced-motion: reduce) { .bg b, .bg i, .bg .ray, .bg s { animation: none; } .bg s { display: none; } .bg i { opacity: 0.3; } }
+.bg i:nth-of-type(1) { left: 45%; top: 22%; animation-delay: 2.4s; animation-duration: 3.2s; }
+.bg i:nth-of-type(2) { left: 72%; top: 15%; animation-delay: 2.2s; animation-duration: 3.2s; }
+.bg i:nth-of-type(3) { left: 68%; top: 30%; animation-delay: 0.2s; animation-duration: 4.5s; }
+.bg i:nth-of-type(4) { left: 12%; top: 33%; animation-delay: 0.5s; animation-duration: 4.5s; }
+.bg i:nth-of-type(5) { left: 76%; top: 18%; animation-delay: 5.7s; animation-duration: 5.2s; }
+.bg i:nth-of-type(6) { left: 78%; top: 10%; animation-delay: 3.5s; animation-duration: 4.4s; }
+.bg i:nth-of-type(7) { left: 32%; top: 8%; animation-delay: 3.3s; animation-duration: 3.5s; }
+.bg i:nth-of-type(8) { left: 57%; top: 21%; animation-delay: 3.2s; animation-duration: 5.0s; }
+.bg i:nth-of-type(9) { left: 75%; top: 26%; animation-delay: 0.6s; animation-duration: 5.0s; }
+.bg i:nth-of-type(10) { left: 28%; top: 50%; animation-delay: 0.6s; animation-duration: 5.5s; }
+.bg i:nth-of-type(11) { left: 76%; top: 10%; animation-delay: 3.7s; animation-duration: 4.7s; }
+.bg i:nth-of-type(12) { left: 72%; top: 57%; animation-delay: 4.7s; animation-duration: 4.6s; }
+.bg i:nth-of-type(13) { left: 62%; top: 49%; animation-delay: 1.8s; animation-duration: 5.8s; }
+.bg i:nth-of-type(14) { left: 93%; top: 34%; animation-delay: 0.5s; animation-duration: 4.1s; }
+.bg i:nth-of-type(15) { left: 67%; top: 46%; animation-delay: 4.4s; animation-duration: 4.0s; }
+.bg i:nth-of-type(16) { left: 13%; top: 18%; animation-delay: 3.1s; animation-duration: 3.6s; }
+.bg i:nth-of-type(17) { left: 47%; top: 22%; animation-delay: 5.6s; animation-duration: 4.5s; }
+.bg i:nth-of-type(18) { left: 89%; top: 12%; animation-delay: 4.6s; animation-duration: 5.0s; }
+.bg i:nth-of-type(19) { left: 44%; top: 46%; animation-delay: 4.2s; animation-duration: 5.1s; }
+.bg i:nth-of-type(20) { left: 78%; top: 61%; animation-delay: 0.4s; animation-duration: 3.3s; }
+.bg i:nth-of-type(21) { left: 38%; top: 63%; animation-delay: 4.2s; animation-duration: 3.2s; }
+.bg i:nth-of-type(22) { left: 93%; top: 42%; animation-delay: 3.9s; animation-duration: 6.5s; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.6); } 50% { opacity: 0.85; transform: scale(1.4); } }
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
 <main class="panel" id="panel" role="timer" aria-live="off">
+  <div class="bg" aria-hidden="true"><b class="a1"></b><b class="a2"></b><b class="a3"></b><u class="ray"></u><s class="sh1"></s><s class="sh2"></s><s class="sh3"></s><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <svg class="waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8cff" stop-opacity="0.30"/><stop offset="1" stop-color="#8f8cff" stop-opacity="0.05"/></linearGradient>
@@ -125,6 +255,20 @@ body {
   <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="head">
     <div class="hello"><i></i><span id="hi">Good evening</span></div>
+    <svg class="sky" viewBox="0 0 200 56" aria-hidden="true">
+      <defs>
+        <radialGradient id="skyHalo"><stop offset="0" stop-color="#ffc766" stop-opacity="0.55"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>
+        <radialGradient id="sunCore" cx="40%" cy="38%"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#ffa63d"/></radialGradient>
+        <radialGradient id="moonHalo"><stop offset="0" stop-color="#c9cbff" stop-opacity="0.4"/><stop offset="1" stop-color="#c9cbff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="progGrad" x1="0" x2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc766"/></linearGradient>
+      </defs>
+      <path class="arc" d="M10 48 Q100 -22 190 48"/>
+      <path class="prog" id="prog" pathLength="100" d="M10 48 Q100 -22 190 48"/>
+      <line class="horizon" x1="0" y1="48" x2="200" y2="48"/>
+      <g id="stars"><circle cx="46" cy="14" r="1.2"/><circle cx="150" cy="10" r="1"/><circle cx="170" cy="30" r="1.3"/><circle cx="24" cy="32" r="1"/><circle cx="100" cy="4" r="1.1"/></g>
+      <g id="sun"><circle class="halo" r="17" fill="url(#skyHalo)"/><g class="rays"><line x1="0" y1="-10" x2="0" y2="-13.5" transform="rotate(0)"/><line x1="0" y1="-10" x2="0" y2="-12" transform="rotate(30)"/><line x1="0" y1="-10" x2="0" y2="-13.5" transform="rotate(60)"/><line x1="0" y1="-10" x2="0" y2="-12" transform="rotate(90)"/><line x1="0" y1="-10" x2="0" y2="-13.5" transform="rotate(120)"/><line x1="0" y1="-10" x2="0" y2="-12" transform="rotate(150)"/><line x1="0" y1="-10" x2="0" y2="-13.5" transform="rotate(180)"/><line x1="0" y1="-10" x2="0" y2="-12" transform="rotate(210)"/><line x1="0" y1="-10" x2="0" y2="-13.5" transform="rotate(240)"/><line x1="0" y1="-10" x2="0" y2="-12" transform="rotate(270)"/><line x1="0" y1="-10" x2="0" y2="-13.5" transform="rotate(300)"/><line x1="0" y1="-10" x2="0" y2="-12" transform="rotate(330)"/></g><circle r="6.5" fill="url(#sunCore)"/></g>
+      <g id="moon" opacity="0"><circle class="mhalo" r="15" fill="url(#moonHalo)"/><circle r="6" fill="#dfe0ff"/><circle r="5" cx="3.2" cy="-1.6" fill="#241f6b"/></g>
+    </svg>
     <div class="wx" id="wx" hidden><b id="wxt">--</b><span id="wxc"></span></div>
   </div>
   <div class="row">
@@ -134,7 +278,7 @@ body {
     <div class="colon"><i></i><i></i></div>
     <div class="unit sec"><div class="ap" id="ap">AM</div><div class="flip secs" id="fs"></div></div>
   </div>
-  <div class="date" id="date"><b>Sunday</b>13 December 2026</div>
+  <div class="date" id="date"><span class="wd">Sunday</span><span class="dd">13</span><span class="my"><em>December</em><em>2026</em></span></div>
 </main>
 </div>
 
@@ -156,6 +300,7 @@ body {
       '<div class="half down"><span></span></div>' +
       '<div class="half fall"><span></span></div>' +
       '<div class="half rise"><span></span></div>';
+    for (var k = 0; k < 4; k++) { var sp = document.createElement('i'); sp.className = 'sp'; root.appendChild(sp); }
     this.root = root; this.val = null;
     var n = function (c) { return root.querySelector("." + c + " span"); };
     this.up = n("up"); this.down = n("down"); this.fall = n("fall"); this.rise = n("rise");
@@ -177,10 +322,11 @@ body {
   var WX = {0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Cloudy",45:"Fog",48:"Fog",51:"Drizzle",53:"Drizzle",55:"Drizzle",56:"Drizzle",57:"Drizzle",61:"Rain",63:"Rain",65:"Heavy rain",66:"Rain",67:"Rain",71:"Snow",73:"Snow",75:"Snow",77:"Snow",80:"Showers",81:"Showers",82:"Heavy showers",85:"Snow",86:"Snow",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
   function weather() {
     try {
-      fetch("https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current=temperature_2m,weather_code&timezone=Asia%2FDhaka")
+      fetch("https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=Asia%2FDhaka")
         .then(function (r) { return r.json(); })
         .then(function (d) {
           var c = d.current;
+          try { SR = hm(d.daily.sunrise[0]); SS = hm(d.daily.sunset[0]); } catch (e) {}
           $("wxt").textContent = Math.round(c.temperature_2m) + "\u00B0C";
           $("wxc").textContent = WX[c.weather_code] || "";
           $("wx").hidden = false;
@@ -190,16 +336,28 @@ body {
   }
   weather(); setInterval(weather, 900000);
 
+  var SR = 6 * 60 + 40, SS = 17 * 60 + 30;
+  function hm(iso) { var t = iso.split("T")[1].split(":"); return +t[0] * 60 + +t[1]; }
+  function sky(mins) {
+    var sun = $("sun"), moon = $("moon"), t, day = mins >= SR && mins <= SS;
+    if (day) t = (mins - SR) / (SS - SR);
+    else { var n = mins > SS ? mins - SS : mins + 1440 - SS; t = n / (1440 - (SS - SR)); }
+    var x = 10 + 180 * t, y = 48 - 140 * t * (1 - t);
+    var pr = $("prog"), st = $("stars");
+    if (day) { sun.setAttribute("transform", "translate(" + x + " " + y + ")"); sun.style.opacity = 1; moon.setAttribute("opacity", 0); st.style.opacity = 0; pr.style.strokeDasharray = (t * 100) + " 100"; }
+    else { moon.setAttribute("transform", "translate(" + x + " " + y + ")"); moon.setAttribute("opacity", 1); sun.style.opacity = 0; st.style.opacity = 1; pr.style.strokeDasharray = "0 100"; }
+  }
   function tick() {
     var p = fmt.formatToParts(new Date()).reduce(function (a, x) { a[x.type] = x.value; return a; }, {});
     var h = +p.hour;
+    sky(h * 60 + +p.minute);
     fh.set(p2(h24 ? h : (h % 12 || 12)));
     fm.set(p.minute);
     fs.set(p.second);
     var g = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
     if ($("hi").textContent !== g) $("hi").textContent = g;
     $("ap").textContent = h24 ? "24H" : (h >= 12 ? "PM" : "AM");
-    $("date").innerHTML = "<b>" + p.weekday + "</b>" + p.day + " " + p.month + " " + p.year;
+    $("date").innerHTML = '<span class="wd">' + p.weekday + '</span><span class="dd">' + p.day + '</span><span class="my"><em>' + p.month + "</em><em>" + p.year + "</em></span>";
   }
 
   // Scale the whole clock to fit the frame it is shown in.
